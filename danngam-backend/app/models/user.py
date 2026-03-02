@@ -57,9 +57,8 @@ class User(BaseModel):
     # 위치 정보 (GIS - PostGIS 필요)
     # Point 형식: 'POINT(경도 위도)'
     location = Column(
-        Geometry(geometry_type='POINT', srid=4326),
+        Geometry(geometry_type='POINT', srid=4326, spatial_index=False),
         nullable=True,
-        index=True  # GiST 인덱스 자동 생성
     )
 
     # 평가 정보

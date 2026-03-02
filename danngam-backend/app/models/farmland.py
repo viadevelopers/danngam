@@ -48,7 +48,7 @@ class Farmland(BaseModel):
 
     # 위치 정보 (GIS)
     location = Column(
-        Geometry(geometry_type='POINT', srid=4326),
+        Geometry(geometry_type='POINT', srid=4326, spatial_index=False),
         nullable=True,
     )
 

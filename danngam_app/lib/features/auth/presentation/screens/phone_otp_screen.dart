@@ -54,6 +54,15 @@ class _PhoneOtpScreenState extends ConsumerState<PhoneOtpScreen> {
     setState(() => _otpError = Validators.validateOtp(_otpController.text));
     if (_otpError != null) return;
 
+    final devOtp = ref.read(authNotifierProvider).devOtp;
+
+    // Dev offline mode: skip real verify
+    if (devOtp == 'DEV_OFFLINE') {
+      if (!mounted) return;
+      context.go('/register', extra: widget.phone);
+      return;
+    }
+
     await ref.read(authNotifierProvider.notifier).verifyOtp(widget.phone, _otpController.text);
 
     final authState = ref.read(authNotifierProvider);
@@ -73,6 +82,8 @@ class _PhoneOtpScreenState extends ConsumerState<PhoneOtpScreen> {
   @override
   Widget build(BuildContext context) {
     final authState = ref.watch(authNotifierProvider);
+    final devOtp = authState.devOtp;
+    final isOffline = devOtp == 'DEV_OFFLINE';
     return Scaffold(
       appBar: AppBar(title: const Text('OTP 인증')),
       body: Padding(
@@ -80,6 +91,33 @@ class _PhoneOtpScreenState extends ConsumerState<PhoneOtpScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            if (devOtp != null)
+              GestureDetector(
+                onTap: isOffline
+                    ? null
+                    : () => _otpController.text = devOtp,
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  margin: const EdgeInsets.only(bottom: 16),
+                  decoration: BoxDecoration(
+                    color: isOffline ? Colors.orange.shade100 : Colors.green.shade100,
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(
+                      color: isOffline ? Colors.orange : Colors.green,
+                    ),
+                  ),
+                  child: isOffline
+                      ? const Text(
+                          '🔧 DEV MODE (오프라인) — "확인" 버튼을 누르면 통과됩니다',
+                          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                        )
+                      : Text(
+                          '🔧 DEV: 인증코드 $devOtp  (탭하면 자동입력)',
+                          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                        ),
+                ),
+              ),
             Text(
               '인증번호 입력',
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(

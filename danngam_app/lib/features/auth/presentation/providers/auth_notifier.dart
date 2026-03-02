@@ -18,6 +18,7 @@ class AuthState with _$AuthState {
     @Default(false) bool isLoading,
     String? error,
     @Default(false) bool isAuthenticated,
+    String? devOtp,
   }) = _AuthState;
 }
 
@@ -39,10 +40,10 @@ class AuthNotifier extends StateNotifier<AuthState> {
         super(const AuthState());
 
   Future<void> sendOtp(String phone) async {
-    state = state.copyWith(isLoading: true, error: null);
+    state = state.copyWith(isLoading: true, error: null, devOtp: null);
     try {
-      await _sendOtp(phone);
-      state = state.copyWith(isLoading: false);
+      final otpId = await _sendOtp(phone);
+      state = state.copyWith(isLoading: false, devOtp: otpId);
     } catch (e) {
       state = state.copyWith(isLoading: false, error: e.toString());
     }

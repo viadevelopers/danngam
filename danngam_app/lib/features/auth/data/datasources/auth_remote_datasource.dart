@@ -7,10 +7,16 @@ class AuthRemoteDataSource {
   final Dio _dio;
   AuthRemoteDataSource(this._dio);
 
-  Future<void> sendOtp(String phone) async {
+  Future<String?> sendOtp(String phone) async {
     try {
-      await _dio.post(ApiConstants.kAuthSendOtp, data: {'phone': phone});
+      final res = await _dio.post(ApiConstants.kAuthSendOtp, data: {'phone': phone});
+      final data = res.data['data'] as Map<String, dynamic>?;
+      return data?['otp_id'] as String?;
     } on DioException catch (e) {
+      if (e.type == DioExceptionType.connectionError ||
+          e.type == DioExceptionType.connectionTimeout) {
+        return 'DEV_OFFLINE';
+      }
       throw DioErrorMapper.fromDioError(e);
     }
   }

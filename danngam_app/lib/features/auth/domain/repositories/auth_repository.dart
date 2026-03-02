@@ -1,7 +1,7 @@
 import '../entities/user_entity.dart';
 
 abstract class AuthRepository {
-  Future<void> sendOtp(String phone);
+  Future<String?> sendOtp(String phone);
   Future<void> verifyOtp(String phone, String code);
   Future<UserEntity> register({
     required String phone,

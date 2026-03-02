@@ -21,6 +21,7 @@ mixin _$AuthState {
   bool get isLoading => throw _privateConstructorUsedError;
   String? get error => throw _privateConstructorUsedError;
   bool get isAuthenticated => throw _privateConstructorUsedError;
+  String? get devOtp => throw _privateConstructorUsedError;
 
   /// Create a copy of AuthState
   /// with the given fields replaced by the non-null parameter values.
@@ -39,6 +40,7 @@ abstract class $AuthStateCopyWith<$Res> {
     bool isLoading,
     String? error,
     bool isAuthenticated,
+    String? devOtp,
   });
 
   $UserEntityCopyWith<$Res>? get user;
@@ -63,6 +65,7 @@ class _$AuthStateCopyWithImpl<$Res, $Val extends AuthState>
     Object? isLoading = null,
     Object? error = freezed,
     Object? isAuthenticated = null,
+    Object? devOtp = freezed,
   }) {
     return _then(
       _value.copyWith(
@@ -82,6 +85,10 @@ class _$AuthStateCopyWithImpl<$Res, $Val extends AuthState>
                 ? _value.isAuthenticated
                 : isAuthenticated // ignore: cast_nullable_to_non_nullable
                       as bool,
+            devOtp: freezed == devOtp
+                ? _value.devOtp
+                : devOtp // ignore: cast_nullable_to_non_nullable
+                      as String?,
           )
           as $Val,
     );
@@ -116,6 +123,7 @@ abstract class _$$AuthStateImplCopyWith<$Res>
     bool isLoading,
     String? error,
     bool isAuthenticated,
+    String? devOtp,
   });
 
   @override
@@ -140,6 +148,7 @@ class __$$AuthStateImplCopyWithImpl<$Res>
     Object? isLoading = null,
     Object? error = freezed,
     Object? isAuthenticated = null,
+    Object? devOtp = freezed,
   }) {
     return _then(
       _$AuthStateImpl(
@@ -159,6 +168,10 @@ class __$$AuthStateImplCopyWithImpl<$Res>
             ? _value.isAuthenticated
             : isAuthenticated // ignore: cast_nullable_to_non_nullable
                   as bool,
+        devOtp: freezed == devOtp
+            ? _value.devOtp
+            : devOtp // ignore: cast_nullable_to_non_nullable
+                  as String?,
       ),
     );
   }
@@ -172,6 +185,7 @@ class _$AuthStateImpl implements _AuthState {
     this.isLoading = false,
     this.error,
     this.isAuthenticated = false,
+    this.devOtp,
   });
 
   @override
@@ -184,10 +198,12 @@ class _$AuthStateImpl implements _AuthState {
   @override
   @JsonKey()
   final bool isAuthenticated;
+  @override
+  final String? devOtp;
 
   @override
   String toString() {
-    return 'AuthState(user: $user, isLoading: $isLoading, error: $error, isAuthenticated: $isAuthenticated)';
+    return 'AuthState(user: $user, isLoading: $isLoading, error: $error, isAuthenticated: $isAuthenticated, devOtp: $devOtp)';
   }
 
   @override
@@ -200,12 +216,13 @@ class _$AuthStateImpl implements _AuthState {
                 other.isLoading == isLoading) &&
             (identical(other.error, error) || other.error == error) &&
             (identical(other.isAuthenticated, isAuthenticated) ||
-                other.isAuthenticated == isAuthenticated));
+                other.isAuthenticated == isAuthenticated) &&
+            (identical(other.devOtp, devOtp) || other.devOtp == devOtp));
   }
 
   @override
   int get hashCode =>
-      Object.hash(runtimeType, user, isLoading, error, isAuthenticated);
+      Object.hash(runtimeType, user, isLoading, error, isAuthenticated, devOtp);
 
   /// Create a copy of AuthState
   /// with the given fields replaced by the non-null parameter values.
@@ -222,6 +239,7 @@ abstract class _AuthState implements AuthState {
     final bool isLoading,
     final String? error,
     final bool isAuthenticated,
+    final String? devOtp,
   }) = _$AuthStateImpl;
 
   @override
@@ -232,6 +250,8 @@ abstract class _AuthState implements AuthState {
   String? get error;
   @override
   bool get isAuthenticated;
+  @override
+  String? get devOtp;
 
   /// Create a copy of AuthState
   /// with the given fields replaced by the non-null parameter values.

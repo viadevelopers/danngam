@@ -11,7 +11,7 @@ class AuthRepositoryImpl implements AuthRepository {
   AuthRepositoryImpl(this._dataSource, this._secureStorage);
 
   @override
-  Future<void> sendOtp(String phone) => _dataSource.sendOtp(phone);
+  Future<String?> sendOtp(String phone) => _dataSource.sendOtp(phone);
 
   @override
   Future<void> verifyOtp(String phone, String code) =>
