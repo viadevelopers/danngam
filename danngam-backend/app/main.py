@@ -1,11 +1,18 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from app.config import settings
-from app.routers import auth
+from app.core.config import settings
+from app.core.exceptions import add_exception_handlers
+from app.routers import auth, users, farmlands, equipment, geo
 
-app = FastAPI(title=settings.PROJECT_NAME)
+app = FastAPI(
+    title=settings.PROJECT_NAME,
+    description="DANNGAM - 농작업·농기계 매칭 플랫폼 API",
+    version="1.0.0",
+    docs_url="/docs",
+    redoc_url="/redoc",
+)
 
-# CORS 설정
+# CORS
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -14,15 +21,22 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# Exception handlers
+add_exception_handlers(app)
 
-# 헬스 체크 엔드포인트
-@app.get("/health")
+
+# Health check
+@app.get("/health", tags=["health"])
 async def health_check():
-    return {"status": "ok"}
+    return {"status": "ok", "version": "1.0.0"}
 
 
-# API v1 라우터 등록
+# Routers
 app.include_router(auth.router, prefix=settings.API_V1_STR)
+app.include_router(users.router, prefix=settings.API_V1_STR)
+app.include_router(farmlands.router, prefix=settings.API_V1_STR)
+app.include_router(equipment.router, prefix=settings.API_V1_STR)
+app.include_router(geo.router, prefix=settings.API_V1_STR)
 
 if __name__ == "__main__":
     import uvicorn

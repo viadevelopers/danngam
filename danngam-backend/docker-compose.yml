@@ -33,6 +33,19 @@ services:
     networks:
       - danngam_network
 
+  redis:
+    image: redis:7-alpine
+    container_name: danngam_redis
+    ports:
+      - "6379:6379"
+    networks:
+      - danngam_network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
   fastapi:
     build: .
     container_name: danngam_fastapi
@@ -43,8 +56,11 @@ services:
       - .:/app
     environment:
       DATABASE_URL: postgresql://danngam_user:danngam_password@postgres:5432/danngam
+      REDIS_URL: redis://redis:6379
     depends_on:
       postgres:
+        condition: service_healthy
+      redis:
         condition: service_healthy
     networks:
       - danngam_network

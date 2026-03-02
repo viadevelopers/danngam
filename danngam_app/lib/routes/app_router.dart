@@ -1,100 +1,67 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import '../modules/auth/screens/splash_screen.dart';
-import '../modules/auth/screens/onboarding_screen.dart';
-import '../modules/auth/screens/login_screen.dart';
-import '../modules/equipment/screens/main_screen.dart';
 
-/// App Router Configuration
-/// Manages navigation routes
-class AppRouter {
-  AppRouter._();
+import '../features/auth/presentation/screens/splash_screen.dart';
+import '../features/auth/presentation/screens/onboarding_screen.dart';
+import '../features/auth/presentation/screens/login_screen.dart';
+import '../features/auth/presentation/screens/phone_otp_screen.dart';
+import '../features/auth/presentation/screens/register_screen.dart';
+import '../features/auth/presentation/screens/role_select_screen.dart';
+import '../features/main/screens/main_screen.dart';
+import '../features/user/presentation/screens/profile_screen.dart';
+import '../features/user/presentation/screens/farmland_list_screen.dart';
+import '../features/user/presentation/screens/farmland_form_screen.dart';
+import '../features/user/presentation/screens/equipment_list_screen.dart';
+import '../features/user/presentation/screens/equipment_form_screen.dart';
+import '../features/user/domain/entities/farmland_entity.dart';
 
-  static const String splash = '/';
-  static const String onboarding = '/onboarding';
-  static const String login = '/login';
-  static const String main = '/main';
-
-  /// GoRouter instance
-  static GoRouter router({required bool isAuthenticated}) {
-    return GoRouter(
-      initialLocation: splash,
-      routes: [
-        // Splash Screen Route
-        GoRoute(
-          path: splash,
-          builder: (context, state) => const SplashScreen(),
-        ),
-
-        // Onboarding Screen Route
-        GoRoute(
-          path: onboarding,
-          builder: (context, state) => const OnboardingScreen(),
-        ),
-
-        // Login Screen Route
-        GoRoute(
-          path: login,
-          builder: (context, state) => const LoginScreen(),
-        ),
-
-        // Main Screen Route
-        GoRoute(
-          path: main,
-          builder: (context, state) => const MainScreen(),
-        ),
-      ],
-
-      // Redirect logic based on authentication state
-      redirect: (context, state) {
-        // If user is not authenticated, redirect to splash/login
-        if (!isAuthenticated) {
-          // Allow access to splash, onboarding, and login routes
-          if (state.matchedLocation == splash ||
-              state.matchedLocation == onboarding ||
-              state.matchedLocation == login) {
-            return null;
-          }
-          // Redirect to splash for all other routes
-          return splash;
-        }
-
-        // If user is authenticated, prevent access to splash, onboarding, login
-        if (state.matchedLocation == splash ||
-            state.matchedLocation == onboarding ||
-            state.matchedLocation == login) {
-          return main;
-        }
-
-        return null;
-      },
-
-      // Error page
-      errorBuilder: (context, state) => Scaffold(
-        appBar: AppBar(title: const Text('Error')),
-        body: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text('Page not found: ${state.matchedLocation}'),
-              ElevatedButton(
-                onPressed: () => context.go(splash),
-                child: const Text('Go to Home'),
-              ),
-            ],
-          ),
-        ),
+final routerProvider = Provider<GoRouter>((ref) {
+  return GoRouter(
+    initialLocation: '/',
+    routes: [
+      GoRoute(path: '/', builder: (ctx, state) => const SplashScreen()),
+      GoRoute(path: '/onboarding', builder: (ctx, state) => const OnboardingScreen()),
+      GoRoute(path: '/login', builder: (ctx, state) => const LoginScreen()),
+      GoRoute(
+        path: '/otp',
+        builder: (ctx, state) {
+          final phone = state.extra as String? ?? '';
+          return PhoneOtpScreen(phone: phone);
+        },
       ),
-    );
-  }
-
-  /// Alternative: Simple Named Routes (if not using GoRouter)
-  static Map<String, WidgetBuilder> createNamedRoutes() {
-    return {
-      splash: (context) => const SplashScreen(),
-      onboarding: (context) => const OnboardingScreen(),
-      login: (context) => const LoginScreen(),
-      main: (context) => const MainScreen(),
-    };
-  }
-}
+      GoRoute(
+        path: '/register',
+        builder: (ctx, state) {
+          final phone = state.extra as String? ?? '';
+          return RegisterScreen(phone: phone);
+        },
+      ),
+      GoRoute(
+        path: '/role-select',
+        builder: (ctx, state) {
+          final extra = state.extra as Map<String, dynamic>? ?? {};
+          return RoleSelectScreen(
+            phone: extra['phone'] as String? ?? '',
+            name: extra['name'] as String? ?? '',
+          );
+        },
+      ),
+      GoRoute(path: '/main', builder: (ctx, state) => const MainScreen()),
+      GoRoute(path: '/profile', builder: (ctx, state) => const ProfileScreen()),
+      GoRoute(path: '/farmlands', builder: (ctx, state) => const FarmlandListScreen()),
+      GoRoute(
+        path: '/farmland/form',
+        builder: (ctx, state) {
+          final farmland = state.extra as FarmlandEntity?;
+          return FarmlandFormScreen(farmland: farmland);
+        },
+      ),
+      GoRoute(path: '/equipment-list', builder: (ctx, state) => const EquipmentListScreen()),
+      GoRoute(path: '/equipment/form', builder: (ctx, state) => const EquipmentFormScreen()),
+    ],
+    errorBuilder: (ctx, state) => Scaffold(
+      body: Center(child: Text('페이지를 찾을 수 없습니다: ${state.matchedLocation}')),
+    ),
+  );
+});

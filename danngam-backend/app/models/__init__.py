@@ -4,6 +4,7 @@
 
 from app.models.base import Base, BaseModel
 from app.models.user import User, UserRole
+from app.models.farmland import Farmland, CropType
 from app.models.equipment import Equipment, EquipmentImage, EquipmentType, EquipmentStatus
 from app.models.booking import Booking, Payment, BookingStatus, PaymentMethod, PaymentStatus
 from app.models.review import Review
@@ -16,6 +17,9 @@ __all__ = [
     # User
     "User",
     "UserRole",
+    # Farmland
+    "Farmland",
+    "CropType",
     # Equipment
     "Equipment",
     "EquipmentImage",

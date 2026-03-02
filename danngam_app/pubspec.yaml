@@ -35,12 +35,14 @@ dependencies:
   cupertino_icons: ^1.0.8
 
   # State Management & Navigation
-  provider: ^6.0.0                    # State management
+  flutter_riverpod: ^2.5.1            # State management (Riverpod)
+  riverpod_annotation: ^2.3.5         # Riverpod code generation annotations
   go_router: ^12.0.0                  # Routing
 
   # API & Data
-  http: ^1.1.0                        # API communication
-  shared_preferences: ^2.2.2          # Local storage
+  dio: ^5.4.0                         # HTTP client
+  flutter_secure_storage: ^9.2.2      # Secure token storage
+  hive_flutter: ^1.1.0               # Local key-value storage
 
   # Models & Serialization
   freezed_annotation: ^2.4.1           # Model definition
@@ -71,6 +73,10 @@ dev_dependencies:
   flutter_lints: ^6.0.0
   freezed: ^2.4.1
   build_runner: ^2.4.6
+  riverpod_generator: ^2.4.3          # Riverpod code generation
+
+dependency_overrides:
+  analyzer_plugin: ^0.13.4
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -94,6 +100,7 @@ flutter:
   # For details regarding adding assets from package dependencies, see
   # https://flutter.dev/to/asset-from-package
 
+  # To add custom fonts to your application, add a fonts section here,
   # To add custom fonts to your application, add a fonts section here,
   # in this "flutter" section. Each entry in this list should have a
   # "family" key with the font family name, and a "fonts" key with a

@@ -8,10 +8,17 @@
 - VerifyOTPResponse: OTP 검증 응답
 - LogoutRequest: 로그아웃 요청
 - LogoutResponse: 로그아웃 응답
+- ErrorResponse: 공통 에러 응답
+- RegisterRequest: 회원가입 요청
+- LoginRequest: 로그인 요청
+- TokenPair: 액세스 + 리프레시 토큰 쌍
+- RefreshRequest: 토큰 갱신 요청
+- RoleUpdateRequest: 역할 변경 요청
 """
 
 from pydantic import BaseModel, Field
 from typing import Optional
+from app.models.user import UserRole
 
 
 class SendOTPRequest(BaseModel):
@@ -191,4 +198,109 @@ class ErrorResponse(BaseModel):
                 "detail": "1시간에 5회 이상 시도할 수 없습니다",
                 "status_code": 429
             }
+        ]
+
+
+class RegisterRequest(BaseModel):
+    """
+    회원가입 요청 스키마
+
+    필드:
+    - phone: 전화번호
+    - name: 사용자 이름
+    - password: 비밀번호 (선택사항, 소셜 로그인 시 생략)
+    - role: 사용자 역할 (기본값: FARMER)
+    """
+    phone: str = Field(..., min_length=10, max_length=20, description="사용자 전화번호")
+    name: str = Field(..., min_length=1, max_length=100, description="사용자 이름")
+    password: Optional[str] = Field(None, min_length=6, description="비밀번호 (소셜 로그인 시 생략)")
+    role: UserRole = Field(default=UserRole.FARMER, description="사용자 역할")
+
+    class Config:
+        examples = [
+            {
+                "phone": "01012345678",
+                "name": "홍길동",
+                "password": "securepass123",
+                "role": "FARMER"
+            }
+        ]
+
+
+class LoginRequest(BaseModel):
+    """
+    로그인 요청 스키마
+
+    필드:
+    - phone: 전화번호
+    - password: 비밀번호
+    """
+    phone: str = Field(..., min_length=10, max_length=20, description="사용자 전화번호")
+    password: str = Field(..., min_length=1, description="비밀번호")
+
+    class Config:
+        examples = [
+            {
+                "phone": "01012345678",
+                "password": "securepass123"
+            }
+        ]
+
+
+class TokenPair(BaseModel):
+    """
+    액세스 + 리프레시 토큰 쌍 응답 스키마
+
+    필드:
+    - access_token: JWT 액세스 토큰
+    - refresh_token: JWT 리프레시 토큰
+    - token_type: 토큰 타입 (항상 "bearer")
+    - expires_in: 액세스 토큰 만료 시간 (초 단위, 기본 15분)
+    """
+    access_token: str = Field(..., description="JWT 액세스 토큰")
+    refresh_token: str = Field(..., description="JWT 리프레시 토큰")
+    token_type: str = Field(default="bearer", description="토큰 타입")
+    expires_in: int = Field(default=900, description="액세스 토큰 만료 시간 (초 단위, 15분)")
+
+    class Config:
+        examples = [
+            {
+                "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+                "refresh_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+                "token_type": "bearer",
+                "expires_in": 900
+            }
+        ]
+
+
+class RefreshRequest(BaseModel):
+    """
+    토큰 갱신 요청 스키마
+
+    필드:
+    - refresh_token: 기존 리프레시 토큰
+    """
+    refresh_token: str = Field(..., description="JWT 리프레시 토큰")
+
+    class Config:
+        examples = [
+            {
+                "refresh_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+            }
+        ]
+
+
+class RoleUpdateRequest(BaseModel):
+    """
+    역할 변경 요청 스키마
+
+    필드:
+    - role: 변경할 사용자 역할
+    """
+    role: UserRole = Field(..., description="변경할 사용자 역할")
+
+    class Config:
+        examples = [
+            {"role": "PARTNER"},
+            {"role": "BOTH"},
         ]

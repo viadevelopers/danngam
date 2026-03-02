@@ -34,7 +34,7 @@ def create_access_token(
         expire = datetime.utcnow() + expires_delta
     else:
         expire = datetime.utcnow() + timedelta(
-            hours=settings.ACCESS_TOKEN_EXPIRE_HOURS
+            minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES
         )
 
     to_encode.update({"exp": expire})
@@ -130,4 +130,4 @@ def get_token_expire_time() -> int:
     Returns:
         토큰 만료 시간 (초)
     """
-    return settings.ACCESS_TOKEN_EXPIRE_HOURS * 3600
+    return settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60
