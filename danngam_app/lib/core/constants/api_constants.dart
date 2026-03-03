@@ -25,6 +25,16 @@ class ApiConstants {
   // Equipment endpoints
   static const String kEquipment = '/equipment';
 
+  // Jobs endpoints
+  static const String kJobs = '/jobs';
+  static const String kJobsNearby = '/jobs/nearby';
+  static const String kJobsApplies = '/jobs/applies';
+
+  // Dryer endpoints
+  static const String kDryers = '/dryers';
+  static const String kDryersNearby = '/dryers/nearby';
+  static const String kDryerBookings = '/dryer-bookings';
+
   // Geo endpoints
   static const String kGeoNearby = '/geo/nearby';
 

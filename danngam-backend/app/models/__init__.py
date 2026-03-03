@@ -6,6 +6,10 @@ from app.models.base import Base, BaseModel
 from app.models.user import User, UserRole
 from app.models.farmland import Farmland, CropType
 from app.models.equipment import Equipment, EquipmentImage, EquipmentType, EquipmentStatus
+from app.models.job import Job, JobCategory, JobStatus
+from app.models.job_apply import JobApply, JobApplyStatus
+from app.models.dryer import Dryer, DryerType, DryerStatus
+from app.models.dryer_booking import DryerBooking, DryerBookingStatus
 from app.models.booking import Booking, Payment, BookingStatus, PaymentMethod, PaymentStatus
 from app.models.review import Review
 from app.models.chat import Chat, Message
@@ -25,6 +29,20 @@ __all__ = [
     "EquipmentImage",
     "EquipmentType",
     "EquipmentStatus",
+    # Job
+    "Job",
+    "JobCategory",
+    "JobStatus",
+    # JobApply
+    "JobApply",
+    "JobApplyStatus",
+    # Dryer
+    "Dryer",
+    "DryerType",
+    "DryerStatus",
+    # DryerBooking
+    "DryerBooking",
+    "DryerBookingStatus",
     # Booking & Payment
     "Booking",
     "Payment",

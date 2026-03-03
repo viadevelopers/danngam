@@ -2,7 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import settings
 from app.core.exceptions import add_exception_handlers
-from app.routers import auth, users, farmlands, equipment, geo
+from app.routers import auth, users, farmlands, equipment, geo, jobs, dryers
 
 from app.core.database import engine
 from app.models.base import Base
@@ -52,6 +52,9 @@ app.include_router(users.router, prefix=settings.API_V1_STR)
 app.include_router(farmlands.router, prefix=settings.API_V1_STR)
 app.include_router(equipment.router, prefix=settings.API_V1_STR)
 app.include_router(geo.router, prefix=settings.API_V1_STR)
+app.include_router(jobs.router, prefix=settings.API_V1_STR)
+app.include_router(dryers.router, prefix=settings.API_V1_STR)
+app.include_router(dryers.dryer_booking_router, prefix=settings.API_V1_STR)
 
 if __name__ == "__main__":
     import uvicorn

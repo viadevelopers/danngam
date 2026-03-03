@@ -15,6 +15,19 @@ import '../features/user/presentation/screens/farmland_form_screen.dart';
 import '../features/user/presentation/screens/equipment_list_screen.dart';
 import '../features/user/presentation/screens/equipment_form_screen.dart';
 import '../features/user/domain/entities/farmland_entity.dart';
+import '../features/user/domain/entities/equipment_entity.dart';
+import '../features/matching/domain/entities/job_entity.dart';
+import '../features/matching/presentation/screens/job_list_screen.dart';
+import '../features/matching/presentation/screens/job_detail_screen.dart';
+import '../features/matching/presentation/screens/job_form_screen.dart';
+import '../features/matching/presentation/screens/my_jobs_screen.dart';
+import '../features/matching/presentation/screens/apply_list_screen.dart';
+import '../features/drying/domain/entities/dryer_entity.dart';
+import '../features/drying/presentation/screens/dryer_list_screen.dart';
+import '../features/drying/presentation/screens/dryer_detail_screen.dart';
+import '../features/drying/presentation/screens/dryer_form_screen.dart';
+import '../features/drying/presentation/screens/dryer_booking_form_screen.dart';
+import '../features/drying/presentation/screens/dryer_booking_list_screen.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   return GoRouter(
@@ -58,7 +71,61 @@ final routerProvider = Provider<GoRouter>((ref) {
         },
       ),
       GoRoute(path: '/equipment-list', builder: (ctx, state) => const EquipmentListScreen()),
-      GoRoute(path: '/equipment/form', builder: (ctx, state) => const EquipmentFormScreen()),
+      GoRoute(
+        path: '/equipment/form',
+        builder: (ctx, state) {
+          final equipment = state.extra as EquipmentEntity?;
+          return EquipmentFormScreen(equipment: equipment);
+        },
+      ),
+      // Matching (Jobs)
+      GoRoute(path: '/jobs', builder: (ctx, state) => const JobListScreen()),
+      GoRoute(
+        path: '/jobs/:id',
+        builder: (ctx, state) {
+          final id = state.pathParameters['id']!;
+          return JobDetailScreen(jobId: id);
+        },
+      ),
+      GoRoute(
+        path: '/job/form',
+        builder: (ctx, state) {
+          final job = state.extra as JobEntity?;
+          return JobFormScreen(job: job);
+        },
+      ),
+      GoRoute(path: '/my-jobs', builder: (ctx, state) => const MyJobsScreen()),
+      GoRoute(
+        path: '/jobs/:id/applies',
+        builder: (ctx, state) {
+          final id = state.pathParameters['id']!;
+          return ApplyListScreen(jobId: id);
+        },
+      ),
+      // Drying
+      GoRoute(path: '/dryers', builder: (ctx, state) => const DryerListScreen()),
+      GoRoute(
+        path: '/dryers/:id',
+        builder: (ctx, state) {
+          final id = state.pathParameters['id']!;
+          return DryerDetailScreen(dryerId: id);
+        },
+      ),
+      GoRoute(
+        path: '/dryer/form',
+        builder: (ctx, state) {
+          final dryer = state.extra as DryerEntity?;
+          return DryerFormScreen(dryer: dryer);
+        },
+      ),
+      GoRoute(
+        path: '/dryers/:id/book',
+        builder: (ctx, state) {
+          final id = state.pathParameters['id']!;
+          return DryerBookingFormScreen(dryerId: id);
+        },
+      ),
+      GoRoute(path: '/dryer-bookings', builder: (ctx, state) => const DryerBookingListScreen()),
     ],
     errorBuilder: (ctx, state) => Scaffold(
       body: Center(child: Text('페이지를 찾을 수 없습니다: ${state.matchedLocation}')),

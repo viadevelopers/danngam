@@ -44,9 +44,13 @@ class _EquipmentListScreenState extends ConsumerState<EquipmentListScreen> {
                         isThreeLine: true,
                         trailing: PopupMenuButton<String>(
                           onSelected: (val) {
+                            if (val == 'edit') context.push('/equipment/form', extra: e);
                             if (val == 'delete') ref.read(equipmentNotifierProvider.notifier).deleteEquipment(e.id);
                           },
-                          itemBuilder: (_) => [const PopupMenuItem(value: 'delete', child: Text('삭제'))],
+                          itemBuilder: (_) => [
+                            const PopupMenuItem(value: 'edit', child: Text('수정')),
+                            const PopupMenuItem(value: 'delete', child: Text('삭제')),
+                          ],
                         ),
                       ),
                     );
