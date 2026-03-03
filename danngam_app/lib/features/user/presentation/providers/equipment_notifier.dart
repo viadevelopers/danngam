@@ -59,6 +59,16 @@ class EquipmentNotifier extends StateNotifier<EquipmentState> {
     }
   }
 
+  Future<void> updateEquipment(String id, Map<String, dynamic> data) async {
+    state = state.copyWith(isLoading: true, error: null);
+    try {
+      await _dataSource.updateEquipment(id, data);
+      await loadEquipment();
+    } catch (e) {
+      state = state.copyWith(isLoading: false, error: e.toString());
+    }
+  }
+
   Future<void> deleteEquipment(String id) async {
     state = state.copyWith(isLoading: true, error: null);
     try {

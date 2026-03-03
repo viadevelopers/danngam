@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import '../../matching/presentation/screens/job_list_screen.dart';
 
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
@@ -17,13 +18,20 @@ class _MainScreenState extends State<MainScreen> {
       appBar: AppBar(
         title: const Text('단감'),
         actions: [
+          IconButton(icon: const Icon(Icons.list_alt), onPressed: () => context.push('/my-jobs')),
           IconButton(icon: const Icon(Icons.person), onPressed: () => context.push('/profile')),
         ],
       ),
+      floatingActionButton: _currentIndex == 0
+          ? FloatingActionButton(
+              onPressed: () => context.push('/job/form'),
+              child: const Icon(Icons.add),
+            )
+          : null,
       body: IndexedStack(
         index: _currentIndex,
         children: const [
-          Center(child: Text('홈\n(매칭 기능 준비중)', textAlign: TextAlign.center)),
+          JobListScreen(),
           Center(child: Text('내 농지', textAlign: TextAlign.center)),
           Center(child: Text('내 장비', textAlign: TextAlign.center)),
         ],

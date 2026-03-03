@@ -1,23 +1,38 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../domain/entities/equipment_entity.dart';
 import '../providers/equipment_notifier.dart';
 
 class EquipmentFormScreen extends ConsumerStatefulWidget {
-  const EquipmentFormScreen({super.key});
+  final EquipmentEntity? equipment;
+  const EquipmentFormScreen({super.key, this.equipment});
 
   @override
   ConsumerState<EquipmentFormScreen> createState() => _EquipmentFormScreenState();
 }
 
 class _EquipmentFormScreenState extends ConsumerState<EquipmentFormScreen> {
-  final _nameCtrl = TextEditingController();
-  final _categoryCtrl = TextEditingController();
-  final _descCtrl = TextEditingController();
-  final _priceCtrl = TextEditingController();
-  final _latCtrl = TextEditingController();
-  final _lngCtrl = TextEditingController();
-  final _radiusCtrl = TextEditingController(text: '30');
+  late final TextEditingController _nameCtrl;
+  late final TextEditingController _categoryCtrl;
+  late final TextEditingController _descCtrl;
+  late final TextEditingController _priceCtrl;
+  late final TextEditingController _latCtrl;
+  late final TextEditingController _lngCtrl;
+  late final TextEditingController _radiusCtrl;
+
+  @override
+  void initState() {
+    super.initState();
+    final e = widget.equipment;
+    _nameCtrl = TextEditingController(text: e?.name ?? '');
+    _categoryCtrl = TextEditingController(text: e?.category ?? '');
+    _descCtrl = TextEditingController(text: e?.description ?? '');
+    _priceCtrl = TextEditingController(text: e?.pricePerHour.toStringAsFixed(0) ?? '');
+    _latCtrl = TextEditingController(text: e?.lat?.toString() ?? '');
+    _lngCtrl = TextEditingController(text: e?.lng?.toString() ?? '');
+    _radiusCtrl = TextEditingController(text: e?.operatingRadiusKm.toString() ?? '30');
+  }
 
   @override
   void dispose() {
@@ -27,15 +42,28 @@ class _EquipmentFormScreenState extends ConsumerState<EquipmentFormScreen> {
   }
 
   Future<void> _submit() async {
-    await ref.read(equipmentNotifierProvider.notifier).createEquipment(
-      name: _nameCtrl.text,
-      category: _categoryCtrl.text,
-      description: _descCtrl.text.isEmpty ? null : _descCtrl.text,
-      pricePerHour: double.tryParse(_priceCtrl.text) ?? 0,
-      lat: double.tryParse(_latCtrl.text) ?? 0,
-      lng: double.tryParse(_lngCtrl.text) ?? 0,
-      operatingRadiusKm: double.tryParse(_radiusCtrl.text) ?? 30,
-    );
+    final notifier = ref.read(equipmentNotifierProvider.notifier);
+    if (widget.equipment != null) {
+      await notifier.updateEquipment(widget.equipment!.id, {
+        'name': _nameCtrl.text,
+        'category': _categoryCtrl.text,
+        if (_descCtrl.text.isNotEmpty) 'description': _descCtrl.text,
+        'price_per_hour': double.tryParse(_priceCtrl.text) ?? 0,
+        if (_latCtrl.text.isNotEmpty) 'lat': double.tryParse(_latCtrl.text),
+        if (_lngCtrl.text.isNotEmpty) 'lng': double.tryParse(_lngCtrl.text),
+        'operating_radius_km': double.tryParse(_radiusCtrl.text) ?? 30,
+      });
+    } else {
+      await notifier.createEquipment(
+        name: _nameCtrl.text,
+        category: _categoryCtrl.text,
+        description: _descCtrl.text.isEmpty ? null : _descCtrl.text,
+        pricePerHour: double.tryParse(_priceCtrl.text) ?? 0,
+        lat: double.tryParse(_latCtrl.text) ?? 0,
+        lng: double.tryParse(_lngCtrl.text) ?? 0,
+        operatingRadiusKm: double.tryParse(_radiusCtrl.text) ?? 30,
+      );
+    }
     if (mounted) context.pop();
   }
 
@@ -43,7 +71,7 @@ class _EquipmentFormScreenState extends ConsumerState<EquipmentFormScreen> {
   Widget build(BuildContext context) {
     final state = ref.watch(equipmentNotifierProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('장비 등록')),
+      appBar: AppBar(title: Text(widget.equipment == null ? '장비 등록' : '장비 수정')),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Column(children: [
@@ -69,7 +97,7 @@ class _EquipmentFormScreenState extends ConsumerState<EquipmentFormScreen> {
               onPressed: state.isLoading ? null : _submit,
               child: state.isLoading
                   ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                  : const Text('등록'),
+                  : Text(widget.equipment == null ? '등록' : '수정'),
             ),
           ),
         ]),
